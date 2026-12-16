@@ -66,6 +66,20 @@ examples use it (and the gsi of its directory).</p>
 <code>-:~~userlib=&lt;dir&gt;</code> , where &lt;dir&gt; is the directory of Scheme+ for Gambit ; the macros of
 Scheme+ also include files from it at expansion time.</p>
 
+<p><b>Installation (optional)</b> : <b>make install</b> copies the libraries of Scheme+ (Scheme-PLUS.sld , Scheme-PLUS/)
+and the readers (SRFI-105/ , SRFI-110/) into the directory of the libraries of the user of Gambit , ~~userlib (by
+default ~/.gambit_userlib ; <code>make install USERLIB=/other/directory</code>) , and compiles them there (about 2
+minutes). Gambit searches this directory by default : the programs then run without the option -:~~userlib :</p>
+<pre>
+gsi program.scm
+gsc program.scm
+gsi program.o1
+</pre>
+<p>Run <b>make install</b> again after an update of the directory of Scheme+ for Gambit : only the libraries changed (and
+the ones that come after them) are compiled again ; an older copy in ~~userlib would be used instead of the new
+libraries. <b>make uninstall</b> removes them from ~~userlib (only the files of Scheme+). The parsers
+curly-infix2prefix4gambit and sweet-infix2prefix4gambit stay in the directory of Scheme+ for Gambit.</p>
+
 <h3>Converting and running a program</h3>
 <p><b>The programs are converted by the parser curly-infix2prefix4gambit</b> , then run by gsi , or compiled by gsc :</p>
 <pre>

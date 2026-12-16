@@ -7,6 +7,13 @@
 #              used by sweet-infix2prefix4gambit
 # make test , make test-compiled : the tests (tests/run-tests.sh) , run by gsi , or compiled by gsc
 # make examples : converts and compiles the examples (examples/Makefile , in examples/output_files_directory/)
+# make install : copies the libraries of Scheme+ (Scheme-PLUS.sld , Scheme-PLUS/) and the readers (SRFI-105/*.sld ,
+#                SRFI-110/kernel.sld) into the directory of the libraries of the user of Gambit , ~~userlib (by default
+#                ~/.gambit_userlib , USERLIB=/other/directory) , and compiles them there : Gambit then finds
+#                (Scheme-PLUS) without the option -:~~userlib=<this directory> (gsi program.scm , gsc program.scm) ; run
+#                it again after an update of this directory (only the libraries changed are compiled again)
+# make uninstall : removes them from USERLIB (only Scheme-PLUS.sld , Scheme-PLUS/ , SRFI-105/ , SRFI-110/ and their
+#                  compiled directories)
 # make clean : removes these directories , the compiled tests and the outputs of the examples (not .gsc , the gsc of the
 #              previous make : rm .gsc forgets it)
 #
@@ -27,8 +34,11 @@
 
 GSC ?= $(or $(shell cat .gsc 2>/dev/null),gsc)
 
+# the directory of the libraries of the user of Gambit (~~userlib) , where make install copies Scheme+
+USERLIB = $(HOME)/.gambit_userlib
+
 # the version of GSC , checked (except for make clean) : 409008 for 4.9.8
-ifneq ($(MAKECMDGOALS),clean)
+ifeq ($(filter clean uninstall,$(MAKECMDGOALS)),)
 VERSION := $(shell $(GSC) -e '(display (system-version))' 2>/dev/null)
 ifneq ($(shell [ "$(VERSION)" -ge 409008 ] 2>/dev/null && echo ok),ok)
 $(error Scheme+ for Gambit needs Gambit 4.9.8 or later : '$(GSC)' gives the version '$(VERSION)' ; give the path of the gsc of Gambit 4.9.8 : make GSC=/path/to/bin/gsc)
@@ -116,4 +126,23 @@ clean:
 	rm -rf Scheme-PLUS/*@gambit*@C Scheme-PLUS@gambit*@C SRFI-105/*@gambit*@C SRFI-110/*@gambit*@C tests/*@gambit*@C tests/*.o[0-9]*
 	$(MAKE) -C examples clean
 
-.PHONY: all deprecated test test-compiled examples clean
+# the sources copied with their dates (cp -p) , then compiled in USERLIB by this Makefile (its directory is then USERLIB :
+# the libraries include the files of USERLIB/Scheme-PLUS/expand/ at expansion time) : after an update , only the
+# libraries changed (and the ones after them) are compiled again
+install: all
+	@test -n "$(USERLIB)" || { echo "USERLIB is empty"; exit 1; }
+	mkdir -p "$(USERLIB)/Scheme-PLUS/expand" "$(USERLIB)/SRFI-105" "$(USERLIB)/SRFI-110"
+	cp -p Scheme-PLUS.sld "$(USERLIB)/"
+	cp -p Scheme-PLUS/*.sld "$(USERLIB)/Scheme-PLUS/"
+	cp -p Scheme-PLUS/expand/*.scm "$(USERLIB)/Scheme-PLUS/expand/"
+	cp -p SRFI-105/*.sld "$(USERLIB)/SRFI-105/"
+	cp -p SRFI-110/kernel.sld "$(USERLIB)/SRFI-110/"
+	$(MAKE) -C "$(USERLIB)" -f $(CURDIR)/Makefile GSC=$(GSC) $(LIBRARIES) $(ROOT) $(PARSER_LIBRARIES) $(SWEET_PARSER)
+	@echo "Scheme+ installed in $(USERLIB) : gsi program.scm , gsc program.scm (no -:~~userlib option)"
+
+uninstall:
+	@test -n "$(USERLIB)" || { echo "USERLIB is empty"; exit 1; }
+	rm -rf "$(USERLIB)/Scheme-PLUS" "$(USERLIB)/Scheme-PLUS.sld" "$(USERLIB)"/Scheme-PLUS@gambit*@C \
+	  "$(USERLIB)/SRFI-105" "$(USERLIB)/SRFI-110"
+
+.PHONY: all deprecated test test-compiled examples install uninstall clean
