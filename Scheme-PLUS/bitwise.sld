@@ -1,0 +1,79 @@
+;; Translated from Scheme+ for Guile (bitwise.scm) for Gambit.
+
+;; Translated from Scheme+ for Racket (bitwise.rkt) for Guile.
+
+;; This file is part of Scheme+
+
+;; Copyright 2024-2025 Damien MATTEI
+
+;; This program is free software: you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+(define-library (Scheme-PLUS bitwise)
+
+  (export
+	<<
+	>>
+	&
+	∣
+	^
+	~)
+
+  (import
+	(except (gambit) case cond define-values do let*-values let-values syntax->list unless when)
+	(Scheme-PLUS gambit-compat))
+
+  (begin
+
+
+
+  
+
+
+(define (<< x n)
+  (arithmetic-shift x n))
+
+(define (>> x n)
+  (arithmetic-shift x (- n)))
+
+(define & bitwise-and)
+(define ∣ bitwise-ior) ;; this is U+2223  because vertical line is reserved in Racket
+(define ^ bitwise-xor)
+
+(define ~ bitwise-not) 
+
+
+
+
+ ; end library
+
+;; > {1 & 1 ^ 1 ∣ (~ 1)}
+;; (∣ (^ (& 1 1) 1) (~ 1))
+;; -2
+
+
+;; > (~ 1)
+
+
+;; (~ 1)
+;; -2
+
+
+;; > (bitwise-not 1)
+
+
+;; (bitwise-not 1)
+;; -2
+
+  )) ; end define-library

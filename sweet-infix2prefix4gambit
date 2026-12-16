@@ -1,0 +1,12 @@
+#!/bin/sh
+# The parser of Scheme+ for Gambit (sweet-expressions , SRFI 110) : converts a program written in Scheme+ to prefix Scheme+
+# for Gambit , written on the standard output.
+#   ./sweet-infix2prefix4gambit [--verbose] program-sweet+.scm > program.scm
+#   ./sweet-infix2prefix4gambit --help
+# The libraries are compiled by make. GSI is the gsi of Gambit 4.9.8 or later : by default the one next to the gsc of
+# the last make (.gsc) , else gsi.
+DIR=$(cd "$(dirname "$0")" && pwd)
+if [ -z "$GSI" ]; then
+  if [ -s "$DIR/.gsc" ]; then GSI=$(dirname "$(cat "$DIR/.gsc")")/gsi; else GSI=gsi; fi
+fi
+exec "$GSI" -:~~userlib="$DIR" "$DIR/sweet-infix2prefix4gambit.scm" "$@"

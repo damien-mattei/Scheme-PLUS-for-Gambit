@@ -1,0 +1,8 @@
+# the libraries compiled by gsc , the gsc of make
+*@gambit*@C/
+.gsc
+*~
+# the compiled programs and tests (gsc : NAME.o1 , NAME.o2 ...)
+*.o[0-9]*
+# the converted files , the compiled programs and the executable of the examples
+output_files_directory/
