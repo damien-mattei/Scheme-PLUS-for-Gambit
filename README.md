@@ -19,7 +19,7 @@
     <p style="text-align: center;"><br>
     </p>
     <h1 style="text-align: center;"><b><span style="color: #000099;">Scheme+</span></b><b><span
-          style="color: #999999;"> <font size="+2">version 22.1 for Gambit<br>
+          style="color: #999999;"> <font size="+2">version 23.0 for Gambit<br>
           </font></span></b></h1>
     <p><br>
     </p>
@@ -29,12 +29,12 @@
     are converted by a parser before Gambit runs or compiles them , and the libraries of Scheme+ must be compiled).</p>
     <p><b>Other versions:</b> Scheme+ for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Racket" target="_blank">Racket</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Guile" target="_blank">Guile</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Kawa" target="_blank">Kawa</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Chicken" target="_blank">CHICKEN</a> and for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Chez" target="_blank">Chez Scheme</a>.</p>
 
-<h2><u>Version 22.1:</u></h2>
+<h2><u>Version 23.0:</u></h2>
 <p>The loops for , while and do ... while of Scheme+ are faster with the type annotation : in a region ANNOTATION-ON
 the parser translates them into loops whose variables are arguments , as the do of R7RS , instead of variables modified
 by an assignment at each turn. The program does not change. The new pragmas <b>LOOPS-OFF</b> and <b>LOOPS-ON</b> stop and
 start this translation by region. The conditions and the limits are in <a href="https://damien-mattei.github.io/Scheme-PLUS-for-Racket/Scheme-PLUS-for-Racket.html#%28part._loops-annotation%29" target="_blank">the manual</a>. The same translation
-is in Scheme+ for Racket version 22.1.</p>
+is in Scheme+ for Racket version 23.0.</p>
 <p>The operators written in the macros of Scheme+ (for-each-in , incf ...) keep their meaning of Gambit in a program that
 overloads them : with an overloaded + , for-each-in called it at each turn , and with a comparison overloaded for the
 numbers it could give a false result. The network of the back propagation example learns 2.7 times faster (its network SINE
