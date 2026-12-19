@@ -59,7 +59,7 @@ ORDER = gambit-compat match defvar alternating-parameters atom bitwise block con
 DEPRECATED = def-plus lambda-x rec-plus
 
 # the libraries of the parser of SRFI 105 (SRFI-105/*.sld) , in their order
-PARSER_ORDER = scheme-types racket-types SRFI-105-curly-infix annot-plus parser-common
+PARSER_ORDER = scheme-types racket-types loops SRFI-105-curly-infix annot-plus parser-common
 
 # the compiled library of Scheme-PLUS/NAME.sld
 compiled = Scheme-PLUS/$(1)@gambit$(VERSION)@C/$(1).o1

@@ -23,14 +23,16 @@
 
 ;; increment variable
 ;; this is different than add1 in DrRacket
+;; a macro of Gambit is not hygienic : a + written in a template would be the + of the program , overloaded or not ;
+;; (##namespace ("" +)) gives it back its meaning of Gambit (the arguments are variables , computed before)
 (define-syntax incf
   (syntax-rules ()
-    ((_ x)   (begin (set! x (+ x 1))
+    ((_ x)   (begin (set! x (let () (##namespace ("" +)) (+ x 1)))
 		    x))))
 
 (define-syntax add1
   (syntax-rules ()
-    ((_ x)   (+ x 1))))
+    ((_ x)   (let ((scheme+-x x)) (let () (##namespace ("" +)) (+ scheme+-x 1))))))
 
 
 

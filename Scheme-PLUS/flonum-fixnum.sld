@@ -53,28 +53,30 @@
 
   
 
+  ;; a macro of Gambit is not hygienic : a + written in a template would be the + of the program , overloaded or not ;
+  ;; (##namespace ("" +)) gives it back its meaning of Gambit (the arguments are variables , computed before)
   ;; the generic operation when the fixnum is the exact 0
   ;; Gambit : the definitions written by the macro define-guarded-on-zero of Guile , written out (the macro is
   ;; removed) : a macro defined by the expansion of another macro at the top level of a library is not seen as a macro
   ;; by the programs that import it (Gambit 4.9.8 : Unbound variable Scheme-PLUS/flonum-fixnum#fl+/fx)
   (define-syntax fl+/fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
-      (if (fx= i 0) (+ x i) (fl+ x (fx->fl i)))))))
+      (if (fx= i 0) (let () (##namespace ("" +)) (+ x i)) (fl+ x (fx->fl i)))))))
   (define-syntax fx/fl+ (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (fx= i 0) (+ i x) (fl+ (fx->fl i) x))))))
+      (if (fx= i 0) (let () (##namespace ("" +)) (+ i x)) (fl+ (fx->fl i) x))))))
   (define-syntax fl*/fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
-      (if (fx= i 0) (* x i) (fl* x (fx->fl i)))))))
+      (if (fx= i 0) (let () (##namespace ("" *)) (* x i)) (fl* x (fx->fl i)))))))
   (define-syntax fx/fl* (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (fx= i 0) (* i x) (fl* (fx->fl i) x))))))
+      (if (fx= i 0) (let () (##namespace ("" *)) (* i x)) (fl* (fx->fl i) x))))))
   (define-syntax fl//fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
-      (if (fx= i 0) (/ x i) (fl/ x (fx->fl i)))))))
+      (if (fx= i 0) (let () (##namespace ("" /)) (/ x i)) (fl/ x (fx->fl i)))))))
   (define-syntax fx/fl/ (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (fx= i 0) (/ i x) (fl/ (fx->fl i) x))))))
+      (if (fx= i 0) (let () (##namespace ("" /)) (/ i x)) (fl/ (fx->fl i) x))))))
 
   ;; x - i : (- -0.0 0) and (fl- -0.0 0.0) are -0.0 , no guard ; i - x : (- 0 0.0) is -0.0 but (fl- 0.0 0.0) is 0.0
   (define-syntax fl-/fx (syntax-rules () ((_ e1 e2) (fl- e1 (fx->fl e2)))))
 
   (define-syntax fx/fl- (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (fx= i 0) (- i x) (fl- (fx->fl i) x))))))
+      (if (fx= i 0) (let () (##namespace ("" -)) (- i x)) (fl- (fx->fl i) x))))))
 
   ;; min : no guard (max stays generic : flmax returns the first or the second of 0.0 and -0.0 according to the
   ;; compilation in Racket CS 9.2)
@@ -89,28 +91,28 @@
   ;; Gambit : the definitions written by the macro define-guarded-on-size of Guile , written out (the macro is removed ,
   ;; see define-guarded-on-zero)
   (define-syntax fl</fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
-      (if (exact-flonum? i) (fl< x (fx->fl i)) (< x i))))))
+      (if (exact-flonum? i) (fl< x (fx->fl i)) (let () (##namespace ("" <)) (< x i)))))))
   (define-syntax fx/fl< (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (exact-flonum? i) (fl< (fx->fl i) x) (< i x))))))
+      (if (exact-flonum? i) (fl< (fx->fl i) x) (let () (##namespace ("" <)) (< i x)))))))
   (define-syntax fl>/fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
-      (if (exact-flonum? i) (fl> x (fx->fl i)) (> x i))))))
+      (if (exact-flonum? i) (fl> x (fx->fl i)) (let () (##namespace ("" >)) (> x i)))))))
   (define-syntax fx/fl> (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (exact-flonum? i) (fl> (fx->fl i) x) (> i x))))))
+      (if (exact-flonum? i) (fl> (fx->fl i) x) (let () (##namespace ("" >)) (> i x)))))))
   (define-syntax fl<=/fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
-      (if (exact-flonum? i) (fl<= x (fx->fl i)) (<= x i))))))
+      (if (exact-flonum? i) (fl<= x (fx->fl i)) (let () (##namespace ("" <=)) (<= x i)))))))
   (define-syntax fx/fl<= (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (exact-flonum? i) (fl<= (fx->fl i) x) (<= i x))))))
+      (if (exact-flonum? i) (fl<= (fx->fl i) x) (let () (##namespace ("" <=)) (<= i x)))))))
   (define-syntax fl>=/fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
-      (if (exact-flonum? i) (fl>= x (fx->fl i)) (>= x i))))))
+      (if (exact-flonum? i) (fl>= x (fx->fl i)) (let () (##namespace ("" >=)) (>= x i)))))))
   (define-syntax fx/fl>= (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (exact-flonum? i) (fl>= (fx->fl i) x) (>= i x))))))
+      (if (exact-flonum? i) (fl>= (fx->fl i) x) (let () (##namespace ("" >=)) (>= i x)))))))
   (define-syntax fl=/fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
-      (if (exact-flonum? i) (fl= x (fx->fl i)) (= x i))))))
+      (if (exact-flonum? i) (fl= x (fx->fl i)) (let () (##namespace ("" =)) (= x i)))))))
   (define-syntax fx/fl= (syntax-rules () ((_ e1 e2) (let ((i e1) (x e2))
-      (if (exact-flonum? i) (fl= (fx->fl i) x) (= i x))))))
+      (if (exact-flonum? i) (fl= (fx->fl i) x) (let () (##namespace ("" =)) (= i x)))))))
 
   (define-syntax fl≠ (syntax-rules () ((_ x y) (not (fl= x y)))))
-  (define-syntax generic-≠ (syntax-rules () ((_ x y) (not (= x y)))))
+  (define-syntax generic-≠ (syntax-rules () ((_ x y) (not (let () (##namespace ("" =)) (= x y))))))
 
   (define-syntax fl≠/fx (syntax-rules () ((_ e1 e2) (let ((x e1) (i e2))
       (if (exact-flonum? i) (fl≠ x (fx->fl i)) (generic-≠ x i))))))

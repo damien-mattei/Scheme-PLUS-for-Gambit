@@ -45,7 +45,7 @@
 	(Scheme-PLUS defvar)
 	(except (Scheme-PLUS set-values-plus) set!-values-plus)
 	;; Gambit : except , not only : the macro init-annot-data imported by only is lost by Gambit 4.9.8
-	(except (SRFI-105 annot-plus) type-for-repl remove-expr annotation-active? annotation-marker? remove-annotation-markers))
+	(except (SRFI-105 annot-plus) annot type-for-repl remove-expr annotation-active? annotation-marker? remove-annotation-markers))
 
   (begin
 
@@ -77,7 +77,7 @@
 			     (car forms)
 			     `(module aschemeplusprogram gambit ,@forms)))) ; the annotation parser gets a module
 	     (init-annot-data ovrld-ht ovrld-ht-n-arity ovrld-ht-proc annot-ht-lst)
-	     (let ((annotated (annot modul ovrld-ht ovrld-ht-n-arity ovrld-ht-proc annot-ht-lst)))
+	     (let ((annotated (annot-and-loops modul ovrld-ht ovrld-ht-n-arity ovrld-ht-proc annot-ht-lst)))
 	       (if module-form?
 		   (list annotated)
 		   (cdddr annotated))))) ; remove the envelope : keep the forms of the file
@@ -85,7 +85,16 @@
 	   (remove-types-and-annotation-markers forms))))
   (if (getenv "SCHEME_PLUS_GAMBIT_NO_FINAL" #f)
       converted
-      (gambit-final-pass converted)))
+      (gambit-final-pass (if annot-on-read? (direct-not-equal converted) converted))))
+
+;; (fx≠ a b) and (fl≠ a b) , written by the type annotation , -> (not (fx= a b)) and (not (fl= a b)) , their definitions :
+;; fx≠ and fl≠ are procedures of a library , that Gambit does not compile inline
+(define (direct-not-equal x)
+  (cond ((not (pair? x)) x)
+	((memq (car x) '(quote quasiquote syntax quasisyntax)) x)
+	((and (memq (car x) '(fx≠ fl≠)) (list? x) (= (length x) 3))
+	 `(not (,(if (eq? (car x) 'fx≠) 'fx= 'fl=) ,@(direct-not-equal (cdr x)))))
+	(else (cons (direct-not-equal (car x)) (direct-not-equal (cdr x))))))
 
 
 ;; ---------- the final pass of Gambit

@@ -4,6 +4,7 @@
 
   (export
 	annot
+	annot-and-loops
 	type-for-repl
 	remove-expr
 	init-annot-data
@@ -22,6 +23,7 @@
 	(only (Scheme-PLUS source-locations) link-form! link-cell! relink-form! enter-form! leave-form!)
 	(SRFI-105 scheme-types)
 	(SRFI-105 racket-types)
+	(SRFI-105 loops)
 	(only (Scheme-PLUS parse-square-brackets) parse-square-brackets-arguments-lister-syntax))
 
   (begin
@@ -1037,7 +1039,7 @@
         ((or (quote-or-quasi? (car s))
              (SYNTAX-QUOTE-op? (car s)))
          s)
-        ((annotation-marker? (car s))
+        ((or (annotation-marker? (car s)) (loops-marker? (car s)))
          (link-form!
            (remove-annotation-markers (cdr s))
            s))
@@ -1239,7 +1241,7 @@
 (define (insert-top-level-markers-in-module forms)
   (<+ code
       (filter
-        (λ (f) (not (annotation-marker? f)))
+        (λ (f) (not (or (annotation-marker? f) (loops-marker? f))))
         forms))
   (cond ((null? code) '())
         ((and (null? (cdr code))
@@ -1247,7 +1249,7 @@
               (eq? 'module (car (car code))))
          (<+ modul (car code))
          (<+ markers-before
-             (take-while annotation-marker? forms))
+             (take-while (λ (f) (or (annotation-marker? f) (loops-marker? f))) forms))
          (list (relink-form!
                  (append
                    (list (first modul) (second modul) (third modul))
@@ -2829,12 +2831,12 @@
          (parameterize
            ((annotation-active?
               (eq? (first L) annotation-on-symbol)))
-           (process-lst-for-annot
+           (keep-region (process-lst-for-annot
              (rest L)
              ovrld-ht
              ovrld-ht-n-ary
              ovrld-ht-proc
-             annot-ht-lst)))
+             annot-ht-lst))))
         (else
          (define fst (first L))
          (define rst (rest L))
@@ -4232,6 +4234,20 @@
            (if (= (length entry) 3) (first entry) '(?))))
       ($bracket-apply$ ovrld-table name))
     '()))
+; #t when the annotation is followed by the translation of the loops : process-lst-for-annot leaves a marker of region
+; instead of each pragma ANNOTATION-ON / ANNOTATION-OFF , the loops are translated only in the regions ANNOTATION-ON
+(define keep-regions? (make-parameter #f))
+(define (keep-region processed-rest)
+  (if (and (keep-regions?) (not (null? processed-rest)))
+      (cons (if (annotation-active?) annotation-on-region annotation-off-region) processed-rest)
+      processed-rest))
+
+; the annotation , then the loops for , while and do ... while translated into loops with arguments ((SRFI-105 loops)) ;
+; s : (module name language form ...) , in the language gambit := does not define a variable
+(define (annot-and-loops s ovrld-ht ovrld-ht-n-ary ovrld-ht-proc annot-ht-lst)
+  (<+ annotated (parameterize ((keep-regions? #t))
+                  (annot s ovrld-ht ovrld-ht-n-ary ovrld-ht-proc annot-ht-lst)))
+  (translate-loops annotated (not (eq? (caddr s) 'gambit)) relink-form! (annotation-active?)))
 (define (annot
          s
          ovrld-ht

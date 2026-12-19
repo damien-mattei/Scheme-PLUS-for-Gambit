@@ -71,13 +71,13 @@
     ((_ lin col) (let* ((scheme+-array (make-vector lin)))
 		 #;(for-basic (i 0 (- lin 1))
 		      (vector-set! array i (make-vector col)))
-		 (for ((define scheme+-i 0) (< scheme+-i lin) (set! scheme+-i (+ scheme+-i 1))) ;; the for of Scheme+
+		 (for ((define scheme+-i 0) (fx< scheme+-i lin) (set! scheme+-i (fx+ scheme+-i 1))) ;; the for of Scheme+
 		      (vector-set! scheme+-array scheme+-i (make-vector col)))
 		 scheme+-array))
     ((_ lin col v) (let* ((scheme+-array (make-vector lin)))
 		   #;(for-basic (i 0 (- lin 1))
 			(vector-set! array i (make-vector col v)))
-		   (for ((define scheme+-i 0) (< scheme+-i lin) (set! scheme+-i (+ scheme+-i 1))) ;; the for of Scheme+
+		   (for ((define scheme+-i 0) (fx< scheme+-i lin) (set! scheme+-i (fx+ scheme+-i 1))) ;; the for of Scheme+
 			(vector-set! scheme+-array scheme+-i (make-vector col v)))
 		   scheme+-array))
     ;; ((_ array sx sy) (begin
@@ -88,7 +88,7 @@
 			 (set! (quote array) (make-vector lin))
 			 #;(for-basic (i 0 (- lin 1))
 			      (vector-set! (quote array) i (make-vector col v)))
-			 (for ((define scheme+-i 0) (< scheme+-i lin) (set! scheme+-i (+ scheme+-i 1))) ;; the for of Scheme+
+			 (for ((define scheme+-i 0) (fx< scheme+-i lin) (set! scheme+-i (fx+ scheme+-i 1))) ;; the for of Scheme+
 			      (vector-set! (quote array) scheme+-i (make-vector col v)))))))
 
 
@@ -223,7 +223,7 @@
     ((_ array)
      #;(for-basic (y 0 (- (vector-length array) 1))
 	  (display (vector-ref array y)) (newline))
-     (for ((define y 0) (< y (vector-length array)) (set! y (+ y 1))) ;; the for of Scheme+
+     (for ((define y 0) (fx< y (vector-length array)) (set! y (fx+ y 1))) ;; the for of Scheme+
 	  (display (vector-ref array y)) (newline)))))
 
 

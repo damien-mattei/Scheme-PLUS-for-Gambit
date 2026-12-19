@@ -19,7 +19,7 @@
     <p style="text-align: center;"><br>
     </p>
     <h1 style="text-align: center;"><b><span style="color: #000099;">Scheme+</span></b><b><span
-          style="color: #999999;"> <font size="+2">version 22.0 for Gambit<br>
+          style="color: #999999;"> <font size="+2">version 22.1 for Gambit<br>
           </font></span></b></h1>
     <p><br>
     </p>
@@ -28,6 +28,17 @@
     The differences are listed below (mainly : &lt;- and := only assign , a variable is defined with &lt;+ , the programs
     are converted by a parser before Gambit runs or compiles them , and the libraries of Scheme+ must be compiled).</p>
     <p><b>Other versions:</b> Scheme+ for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Racket" target="_blank">Racket</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Guile" target="_blank">Guile</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Kawa" target="_blank">Kawa</a> , for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Chicken" target="_blank">CHICKEN</a> and for <a href="https://github.com/damien-mattei/Scheme-PLUS-for-Chez" target="_blank">Chez Scheme</a>.</p>
+
+<h2><u>Version 22.1:</u></h2>
+<p>The loops for , while and do ... while of Scheme+ are faster with the type annotation : in a region ANNOTATION-ON
+the parser translates them into loops whose variables are arguments , as the do of R7RS , instead of variables modified
+by an assignment at each turn. The program does not change. The new pragmas <b>LOOPS-OFF</b> and <b>LOOPS-ON</b> stop and
+start this translation by region. The conditions and the limits are in <a href="https://damien-mattei.github.io/Scheme-PLUS-for-Racket/Scheme-PLUS-for-Racket.html#%28part._loops-annotation%29" target="_blank">the manual</a>. The same translation
+is in Scheme+ for Racket version 22.1.</p>
+<p>The operators written in the macros of Scheme+ (for-each-in , incf ...) keep their meaning of Gambit in a program that
+overloads them : with an overloaded + , for-each-in called it at each turn , and with a comparison overloaded for the
+numbers it could give a false result. The network of the back propagation example learns 2.7 times faster (its network SINE
+: 22 s instead of 58 s). With the annotation , {a ≠ b} of two fixnums or of two flonums is written (not (= ...)).</p>
 
 <h2><u>Version 22.0:</u></h2>
 <p>The first version of Scheme+ for Gambit , at the level of the version 22.0 of the five other versions (Racket , Guile
@@ -38,7 +49,8 @@ with return , overloading , pragmas CARE-OF-QUOTES-ON / CARE-OF-QUOTES-OFF , the
 <code>(declare-literal op ...)</code>.</p>
 <p>The libraries of Scheme+ are R7RS libraries (define-library) , compiled by gsc. The macros of Gambit are not hygienic
 : the names that the macros of Scheme+ bind around the code of the program (the loops of for-each-in , for ...) are
-renamed scheme+-NAME , so that they do not capture the variables of the program , and a return written in the template of another macro used in
+renamed scheme+-NAME , so that they do not capture the variables of the program , the operators written in these macros keep their meaning of
+Gambit in a program that overloads them (tests/test-macros-operators+.scm) , and a return written in the template of another macro used in
 the body of def or lambda+ returns from it , as in Racket and Guile. for-each-in recognizes the in-range of Scheme+ at
 expansion time.</p>
 <p>The type annotation (ANNOTATION-ON) writes the operations of Gambit on flonums and fixnums (fl+ , fx+ ...) : see
@@ -140,6 +152,18 @@ expected »). For example :</p>
 (define (horner x)
   (fl+ 1. (fl* x (fl+ 2. (fl* x 3.)))))
 </pre>
+<p>In a region ANNOTATION-ON the parser translates also the loops for , while and do ... while of Scheme+ , whose
+variables are modified by an assignment at each turn , into loops with arguments , as the do of R7RS (SRFI-105/loops) :</p>
+<pre>
+{sum &lt;+ 0.0}
+(for ({k &lt;+ 0} {k &lt; n} {k := k + 1})
+  {sum := sum + v[k]})
+</pre>
+<p>The variables modified in an if , a when or an inner loop , or used by a lambda , stay assigned ; a loop with break or
+continue is not translated. Limit , as with the do of R7RS : a procedure called in the loop that keeps its continuation
+(call/cc) and goes back to it several times finds the variables as they were at the call. The pragma <b>LOOPS-OFF</b>
+stops this translation , by region as ANNOTATION-OFF , <b>LOOPS-ON</b> starts it again : see
+<a href="https://damien-mattei.github.io/Scheme-PLUS-for-Racket/Scheme-PLUS-for-Racket.html#%28part._loops-annotation%29" target="_blank">the manual</a>. The test <code>tests/test-loops+.scm</code> (29 checks).</p>
 <p>The gain of the annotation depends on the declarations of Gambit. In the safe mode of Gambit (the default , the
 types of the arguments checked) the generic operations are already fast on flonums and fixnums , and the gain is small ;
 with <code>(not safe)</code> the fl and fx operations are compiled without checks. The declarations of Gambit are written
@@ -150,20 +174,20 @@ with <code>(not safe)</code> the fl and fx operations are compiled without check
 </pre>
 <p>The times of the benchmarks of Scheme+ (examples/benchmarks , translated from Scheme+ for Racket ,
 <b>examples/benchmarks/run-benchmarks.sh</b>) , compiled in one standalone executable , in ms (the median of 7 cpu
-times , on one performance core) , without the annotation and with it :</p>
+times , on one performance core) , without the annotation and with it (prefix source / infix source) :</p>
 <table>
 <tr><th>declarations</th><th></th><th>flonums</th><th>product of matrices</th><th>fixnums (Syracuse)</th><th>trapezoids</th></tr>
-<tr><td rowspan="3">standard-bindings , extended-bindings (safe)</td><td>Scheme (without Scheme+)</td><td>471</td><td>1784</td><td>368</td><td>239</td></tr>
-<tr><td>Scheme+ without the annotation</td><td>476</td><td>1770</td><td>377</td><td>239</td></tr>
-<tr><td>Scheme+ with the annotation</td><td>476</td><td>1719</td><td>366</td><td>228</td></tr>
-<tr><td rowspan="3">and (not safe)</td><td>Scheme (without Scheme+)</td><td>469</td><td>1600</td><td>371</td><td>232</td></tr>
-<tr><td>Scheme+ without the annotation</td><td>470</td><td>1604</td><td>368</td><td>234</td></tr>
-<tr><td>Scheme+ with the annotation</td><td>131</td><td>879</td><td>297</td><td>124</td></tr>
+<tr><td rowspan="3">standard-bindings , extended-bindings (safe)</td><td>Scheme (without Scheme+)</td><td>455</td><td>1576</td><td>354</td><td>226</td></tr>
+<tr><td>Scheme+ without the annotation</td><td>462 / 494</td><td>1594 / 1917</td><td>356 / 1651</td><td>230 / 257</td></tr>
+<tr><td>Scheme+ with the annotation</td><td>456 / 589</td><td>1562 / 1655</td><td>367 / 479</td><td>219 / 244</td></tr>
+<tr><td rowspan="3">and (not safe)</td><td>Scheme (without Scheme+)</td><td>470</td><td>1547</td><td>374</td><td>235</td></tr>
+<tr><td>Scheme+ without the annotation</td><td>477 / 506</td><td>1554 / 1822</td><td>367 / 1605</td><td>239 / 258</td></tr>
+<tr><td>Scheme+ with the annotation</td><td>141 / 175</td><td>866 / 868</td><td>312 / 363</td><td>116 / 127</td></tr>
 </table>
-<p>In the safe mode the annotation gains little ; with (not safe) it is 1.2 to 3.6 times faster. In the unsafe mode an
-argument of a wrong type is no longer an error : the result is undefined. All the versions give the same results.
-Scheme+ written in prefix without the annotation runs as fast as Scheme (the table) ; written in infix , the product of
-matrices without the annotation is slower (2108 ms in the safe mode) , as fast with it.</p>
+<p>In the safe mode the annotation gains little on the prefix source ; with (not safe) it is 1.2 to 3.4 times faster. In
+the unsafe mode an argument of a wrong type is no longer an error : the result is undefined. All the versions give the
+same results. Scheme+ written in prefix without the annotation runs as fast as Scheme. Written in infix , with the loops
+for and while of Scheme+ , it is a little slower , and on the integers more than 4 times slower without the annotation.</p>
 
 <h3 id="sweet-expressions">Sweet-expressions (SRFI 110)</h3>
 <p>A program can be written with the indentation instead of the parenthesis , as with
@@ -245,7 +269,7 @@ the read of Gambit ; in the mode of Scheme+ 448 pass , the 7 others are the curl
 precedence , as in Guile , Kawa , CHICKEN and Chez Scheme) ; <b>make test-compiled</b> (tests/run-tests.sh --compiled)
 compiles each converted test by gsc and loads it with gsi. Gambit has no SRFI 64 : the checks of rackunit are counted by
 the library (tests rackunit) of tests/rackunit.sld , each failed check is displayed with its expected and actual values.
-752 checks : 751 pass , the other one is the generic (log -0.) of Gambit (see above) ; compiled , 750 pass , one more is
+795 checks : 794 pass , the other one is the generic (log -0.) of Gambit (see above) ; compiled , 793 pass , one more is
 the assignment of a name never defined (see above).</p>
 
 <h3>Examples</h3>
