@@ -188,6 +188,16 @@ times , on one performance core) , without the annotation and with it (prefix so
 the unsafe mode an argument of a wrong type is no longer an error : the result is undefined. All the versions give the
 same results. Scheme+ written in prefix without the annotation runs as fast as Scheme. Written in infix , with the loops
 for and while of Scheme+ , it is a little slower , and on the integers more than 4 times slower without the annotation.</p>
+<p><b>Speed : the garbage collector of Gambit.</b> Gambit starts with a small heap , and a program that allocates many
+floats , vectors or closures can spend a part of its time in the garbage collector. A larger heap at the start (here 400
+MB) , with the environment variable GAMBOPT or with the option -: of the program , can make it faster without any change
+in the program :</p>
+<pre>
+GAMBOPT=min-heap=400M ./program
+./program -:min-heap=400M
+</pre>
+<p>The back propagation (<b>make retro-exe</b> in examples/ , its network SINE with 50000 iterations) takes 17.5 s instead
+of 21.3 s (the mean of 6 runs) , with the same results.</p>
 
 <h3 id="sweet-expressions">Sweet-expressions (SRFI 110)</h3>
 <p>A program can be written with the indentation instead of the parenthesis , as with
