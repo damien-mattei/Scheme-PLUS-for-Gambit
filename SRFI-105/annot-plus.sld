@@ -1472,6 +1472,23 @@
   (and (pair? indexes)
        (not (memq ': indexes))
        (kinds-of-operands (map kind indexes))))
+(define (natural-stays?
+         declared
+         var
+         value
+         ovrld-ht
+         ovrld-ht-n-ary
+         ovrld-ht-proc
+         annot-ht-lst)
+  (and (symbol? var)
+       (eq? declared 'natural-fixnum?)
+       (eq? (indexes-kind
+              (list '$bracket-apply$ var value)
+              ovrld-ht
+              ovrld-ht-n-ary
+              ovrld-ht-proc
+              annot-ht-lst)
+            'natural)))
 (define (multi-indexes-type
          s
          ovrld-ht
@@ -3932,12 +3949,12 @@
                   (map-in-order
                     (λ (x)
                        (unless
-                         (overloaded-square-brackets-access?
-                           x
-                           ovrld-ht
-                           ovrld-ht-n-ary
-                           ovrld-ht-proc
-                           annot-ht-lst)
+                         (or (overloaded-square-brackets-access? x ovrld-ht ovrld-ht-n-ary ovrld-ht-proc annot-ht-lst)
+                             (natural-stays?
+                               (find-type x ovrld-ht ovrld-ht-n-ary ovrld-ht-proc annot-ht-lst)
+                               x
+                               RmostHS
+                               ovrld-ht ovrld-ht-n-ary ovrld-ht-proc annot-ht-lst))
                          (update-type RmostHS-type x annot-ht)))
                     LHS))) (void)))
           (<+ proc (##first-argument proc/mac dummy-body-151))
@@ -4012,7 +4029,14 @@
                          RmostHS-type))
                     LHS)
                   (map-in-order
-                    (λ (x) (update-type RmostHS-type x annot-ht))
+                    (λ (x)
+                       (unless
+                         (natural-stays?
+                           (and (hash-table-exists? annot-ht x) ($bracket-apply$ annot-ht x))
+                           x
+                           RmostHS
+                           ovrld-ht ovrld-ht-n-ary ovrld-ht-proc annot-ht-lst)
+                         (update-type RmostHS-type x annot-ht)))
                     LHS))) (void)))
           (define dummy-body-160 (begin (unless
             (and RmostHS-type

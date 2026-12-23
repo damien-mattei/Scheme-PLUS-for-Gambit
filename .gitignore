@@ -6,3 +6,4 @@
 *.o[0-9]*
 # the converted files , the compiled programs and the executable of the examples
 output_files_directory/
+examples/benchmarks/r7rs/.bench/
