@@ -111,7 +111,7 @@
     ((do ((variable init step ...) ...) (test expr ...))
      (##do ((variable init step ...) ...) (test expr ...)))
     ((do ((variable init step ...) ...) (test expr ...) body ...)
-     (##do ((variable init step ...) ...) (test expr ...) (let () body ... (void))))
+     (##do ((variable init step ...) ...) (test expr ...) (let () body ...)))
     ((do b1 b2 ...) (do-while (b1) b2 ...))))
 
 ;; the name of the loop is not loop : the macros of Gambit are not hygienic , a loop of the body would be captured
